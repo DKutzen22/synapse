@@ -5,7 +5,7 @@ decision ledger, and cross-project user preferences.
 
 ## 3-Tier Memory Architecture
 * **Tier 1 (Framework & Governance):** Standard rules in `instructions/` and canonical specs in `context/`.
-* **Tier 2 (User Preferences & Anti-Patterns):** Central cross-project starter templates in [`user-profile.template.md`](./user-profile.template.md), [`anti-patterns.template.md`](./anti-patterns.template.md), [`tool-quirks.template.md`](./tool-quirks.template.md), and [`architecture-decisions.template.md`](./architecture-decisions.template.md). Active instances (`*.md`) are hydrated automatically upon `/synapse-init` or `link-repo.sh` execution.
+* **Tier 2 (User Preferences & Anti-Patterns):** Central cross-project starter templates in [`user-profile.template.md`](./user-profile.template.md), [`anti-patterns.template.md`](./anti-patterns.template.md), [`tool-quirks.template.md`](./tool-quirks.template.md), and [`architecture-decisions.template.md`](./architecture-decisions.template.md). Active instances (`*.md`) are hydrated automatically upon `/synapse-init` execution.
 * **Tier 3 (Project-Local Memory):** Repository-specific quirks and decisions stored in consumer `.synapse/memory/` (or `.agents/memory/`).
 
 ## Archiving & Compaction

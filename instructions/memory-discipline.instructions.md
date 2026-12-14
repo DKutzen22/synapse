@@ -1,8 +1,8 @@
 ---
 description: >
   Enforces append-only discipline and duplicate prevention across all memory ledgers.
-applyTo: "memory/**, .synapse/memory/**, .agents/memory/**"
-globs: "memory/**, .synapse/memory/**, .agents/memory/**"
+applyTo: "memory/**, .synapse/memory/**"
+globs: "memory/**, .synapse/memory/**"
 ---
 
 # Memory Discipline & Append-Only Contract

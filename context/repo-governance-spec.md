@@ -1,8 +1,8 @@
 # Synapse Repository Governance Specification
 
-This document provides the formal structural and operational specification for the Synapse (`.agents`)
+This document provides the formal structural and operational specification for the Synapse
 repository. It serves as the single source of truth for repository layout, lifecycle contracts,
-frontmatter schemas, and symlinking topology across all integrated tech stacks.
+frontmatter schemas, and APM workspace isolation across all integrated harnesses.
 
 ---
 
@@ -16,7 +16,7 @@ frontmatter schemas, and symlinking topology across all integrated tech stacks.
 | `context/` | Canonical passive reference data, schemas, and resource profiles | Triggered by gated rules (`instructions/memory-protocol.instructions.md`) | Formal specification change or schema migration | Permanent | None (normative) | DDL scripts, lookup tables, column mapping dictionaries, hardware tiers | Imperative agent instructions ("You must", "Always run", "Step 1:") |
 | `memory/` | 3-Tier memory: Tier 2 starter templates/hydrated files & Tier 3 local ADRs/quirks | Scoped rule triggers (`instructions/memory-protocol.instructions.md`) | Discovery of new tool quirks, parser bugs, or accepted ADRs | Append-Only & Archive | None (itemized entries) | Structured ADRs (`ADR-NNN`), tool quirks, `*.template.md`, `archive/` | Speculative advice, unverified bug notes, overwriting existing decisions |
 | `state/` | Ephemeral working memory for inter-session continuity | Session start (`/resume`) or rule gate (`instructions/state-continuity.instructions.md`) | Session conclusion (`/handoff`) or milestone transition | Overwrite-Only | Hard cap 50 lines (`handoff.md`) | Fixed 6-section handoff schema, checkbox roadmap tracking (`active-roadmap.md`) | Unbounded append logs, scratch files without `.tmp` suffix, commit logs |
-| `scripts/` | Zero-dependency repository tooling, linking, and verification scripts | Automated workflows (`/janitor`, Git hooks, linking) | New repo management or verification utility | Permanent | None (modular) | POSIX `sh` (`set -eu`) and Python 3 stdlib CLI scripts supporting `--help` | External dependencies (pip/virtualenvs), non-executable scripts, analysis pipelines |
+| `scripts/` | Zero-dependency repository tooling, packaging, and verification scripts | Automated workflows (`/janitor`, Git hooks, CI) | New repo management or verification utility | Permanent | None (modular) | POSIX `sh` (`set -eu`) and Python 3 stdlib CLI scripts supporting `--help` | External dependencies (pip/virtualenvs), non-executable scripts, analysis pipelines |
 
 > [!NOTE]
 > **Instructions & Primitives:** APM natively deploys from `instructions/`. For Antigravity compatibility, `rules.json` points directly to `instructions`.
@@ -105,43 +105,33 @@ To guarantee multi-repo interoperability across diverse user environments and co
    - Hardcoded paths are blocked by `.githooks/pre-commit` and flagged by `/janitor` (unless explicitly annotated with `# allow-path`).
 
 2. **Dynamic Root Resolution Contracts:**
-   - **Static Context & Schemas (`context/*`):** Helper scripts must resolve canonical DDL and formats relative to `Path(__file__).resolve().parent.parent / "context"` (falling back to `.agents/context/` if copied into CI directories).
-   - **Ephemeral State & Working Memory (`state/*`, `memory/*`):** Agents must always determine the project root via `git rev-parse --show-toplevel` and read/write `.agents/state/handoff.md`, `.agents/state/active-roadmap.md`, and `.agents/memory/project-decisions.md` directly. Never follow symlinks back into the central `.agents` repository templates.
+   - **Static Context & Schemas (`context/*`):** Helper scripts must resolve canonical specs relative to `Path(__file__).resolve().parent.parent / "context"`.
+   - **Ephemeral State & Working Memory (`.synapse/`, `state/*`, `memory/*`):** Agents must determine the project root via `git rev-parse --show-toplevel` and read/write `.synapse/state.json`, `.synapse/handoff.md`, `.synapse/active-roadmap.md`, and `.synapse/memory/` (or `state/` and `memory/` inside Synapse itself). Never write into `apm_modules/`.
 
 ---
 
-## 4. Target Repository Mount & Git Tracking Contract
+## 4. Consumer Workspace Contract (APM + `.synapse/`)
 
-To balance centralized standardization with repo-specific state isolation across projects, `scripts/link-repo.sh` mounts the central repository using strict relative paths and 3-tier Git tracking separation:
+Synapse standardizes on **APM (Agent Package Manager)** for distribution and **`.synapse/`** for project-local mutable state:
 
 ```text
-[ Target Repository Root: <target>/ ]
-  ├── .git/info/exclude ─────────────► Ignores global symlinks & Tier 2 memory (keeps .gitignore clean)
-  ├── .gitignore        ─────────────► Ignores transient scratch state (.agents/state/*.tmp.md)
-  ├── GEMINI.md / CLAUDE.md ─────────► Committed repo-relative entrypoints pointing to .agents/
-  └── .agents/
-      ├── instructions/ ─────────────► Relative symlink -> <rel-path-to-central>/instructions
-      ├── skills/       ─────────────► Relative symlink -> <rel-path-to-central>/skills
-      ├── agents/       ─────────────► Relative symlink -> <rel-path-to-central>/agents
-      ├── context/      ─────────────► Relative symlink -> <rel-path-to-central>/context
-      ├── scripts/      ─────────────► Relative symlink -> <rel-path-to-central>/scripts
-      ├── hooks.json    ─────────────► Relative symlink -> <rel-path-to-central>/hooks.json
-      ├── rules.json    ─────────────► Relative symlink -> <rel-path-to-central>/rules.json
-      ├── skills.json   ─────────────► Relative symlink -> <rel-path-to-central>/skills.json
-      ├── agents.json   ─────────────► Relative symlink -> <rel-path-to-central>/agents.json
-      ├── apm.yml       ─────────────► Relative symlink -> <rel-path-to-central>/apm.yml
-      ├── local-rules/  ─────────────► COMMITTED: Repo-specific rule overrides (survives --force)
-      ├── state/        ─────────────► COMMITTED: Local session handoff & roadmap state
-      └── memory/       ─────────────► LOCAL & TIER 2:
-          ├── user-profile.md  ──────► Relative symlink (Tier 2 cross-project profile, excluded)
-          ├── anti-patterns.md ──────► Relative symlink (Tier 2 negative guardrails, excluded)
-          ├── project-decisions.md ──► COMMITTED (Tier 3: local ADRs)
-          └── project-quirks.md    ──► COMMITTED (Tier 3: local quirks)
+[ Consumer Repository Root: <target>/ ]
+  ├── apm.yml                        # Declares synapse-framework/synapse dependency & target harnesses
+  ├── apm.lock.yaml                  # Version-locked APM dependency manifest
+  ├── apm_modules/                   # READ-ONLY: Immutable Synapse package cache
+  ├── .claude/ .cursor/ .github/ ... # GENERATED: Native harness files compiled by `apm install`
+  └── .synapse/                      # COMMITTED: Mutable project-local state & memory (/synapse-init)
+      ├── state.json                 # Machine-readable session ledger
+      ├── handoff.md                 # Overwrite-only session handoff (≤50 lines)
+      ├── active-roadmap.md          # Milestone checklist
+      ├── context.md                 # Project-specific technical stack & schemas
+      ├── local-rules/               # Repo-specific instruction overrides
+      └── memory/
+          ├── project-decisions.md   # Tier 3: Local ADRs (append-only)
+          └── project-quirks.md      # Tier 3: Local tool quirks (append-only)
 ```
 
-### Mount Distribution Guidelines
-1. **Tier 1 — Global Symlinks (Excluded from Target Git):** `instructions/`, `skills/`, `agents/`, `context/`, `scripts/`, `hooks.json`, and discovery manifests are relative symlinks (`$REL_CENTRAL/...`) excluded via `<target>/.git/info/exclude`. They propagate central updates instantly without polluting the target repository's git status or commit history.
-2. **Tier 2 — Cross-Project User Memory (Excluded from Target Git):** `memory/user-profile.md` and `memory/anti-patterns.md` are relative symlinks into the central repository, excluded via `.git/info/exclude`, providing portable developer preferences and negative guardrails across all linked repositories.
-3. **Tier 3 — Repo-Local Files (Committed to Target Git):** `state/`, local `memory/` (`project-decisions.md`, `project-quirks.md`), `local-rules/`, `GEMINI.md`, and `CLAUDE.md` are genuine files version-controlled inside the consumer repository.
-4. **Local Rules Directory (`.agents/local-rules/`):** Project-specific rules live here, allowing repositories to add domain rules that complement central guardrails. `link-repo.sh --force` will never overwrite or purge `local-rules/`, `state/`, or local `memory/`.
-5. **CI Script Decoupling (`--ci-copy`):** When `--ci-copy` is passed, `check-links.py` is copied into `<target>/.github/scripts/` as a tracked file so GitHub Actions workflows run independently of local symlinks.
+### Isolation Rules
+1. **Immutable Package Cache (`apm_modules/`):** Never edit files inside `apm_modules/synapse-framework/synapse/`. Upgrades run cleanly via `apm update`.
+2. **Generated Harness Targets:** `.claude/`, `.cursor/`, `.github/`, `.gemini/`, `rules/`, and `skills/` are compiled by `apm install` from `apm.yml`.
+3. **Mutable Project State (`.synapse/`):** Created once by `/synapse-init` and committed to the consumer repository so session handoffs and project decisions travel with the codebase.

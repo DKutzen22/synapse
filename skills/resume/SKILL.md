@@ -22,12 +22,12 @@ REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 cd "$REPO_ROOT"
 ```
 Read the project-local state files directly from `$REPO_ROOT`:
-- **Primary (APM):** `$REPO_ROOT/.synapse/state.json` and `$REPO_ROOT/.synapse/handoff.md`
-- **Fallback (Legacy Mount):** `$REPO_ROOT/.agents/state/handoff.md` and `$REPO_ROOT/.agents/state/active-roadmap.md`
+- **Consumer Workspace (APM):** `$REPO_ROOT/.synapse/state.json` and `$REPO_ROOT/.synapse/handoff.md`
+- **Synapse Framework Repo:** `$REPO_ROOT/state/handoff.md` and `$REPO_ROOT/state/active-roadmap.md`
 
-*If neither `.synapse/` nor `.agents/` state files exist, inform the user and suggest running `/synapse-init` to initialize project state.*
+*If neither `.synapse/` nor `state/` exists, inform the user and suggest running `/synapse-init` to initialize project state.*
 
-**Never follow symlinks back to the central template files or write into `apm_modules/`.**
+**Never write into `apm_modules/`.**
 
 ### 2. Inspect Workspace Git Status
 Run a concise git status check:

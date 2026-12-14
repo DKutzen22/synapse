@@ -1,7 +1,7 @@
 # Architectural Decision Records (ADRs Template)
 
 This file tracks durable architectural choices across repositories and agent workflows. It is append-only for new decisions.
-Copy this template to `architecture-decisions.md` (or let `/synapse-init` or `link-repo.sh` hydrate it automatically).
+Copy this template to `architecture-decisions.md` (or let `/synapse-init` hydrate it automatically).
 
 ---
 

@@ -42,10 +42,7 @@ test: validate
 	@echo "==> Verifying shell and Python script syntax"
 	@sh -n scripts/*.sh
 	@python3 -m py_compile scripts/*.py
-	@./scripts/package-agent.sh --help > /dev/null
-	@./scripts/link-repo.sh --help > /dev/null
-	@./scripts/unlink-repo.sh --help > /dev/null
-	@./scripts/sync-all-repos.sh --help > /dev/null
-	@python3 scripts/check-links.py --help > /dev/null
+	@./scripts/package-synapse.sh --help > /dev/null
+	@python3 scripts/check-links.py --root . --help > /dev/null 2>&1 || python3 scripts/check-links.py --help > /dev/null
 	@python3 scripts/hook-handler.py --help > /dev/null
 	@echo "✓ All test suites and CLI interfaces verified."

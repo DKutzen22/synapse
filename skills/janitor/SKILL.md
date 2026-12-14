@@ -38,7 +38,7 @@ Tools: scripts/check-links.py, .githooks/pre-commit.
 ### 3. Subagent Audit Scope
 The `janitor` subagent verifies:
 - **Central Mode:** Validates YAML frontmatter across `skills/`, `instructions/`, and `agents/`. Checks line caps (rules ≤45 lines, handoff ≤50 lines, agents ≤80 lines). Audits executable scripts (`scripts/*.sh`, `scripts/*.py`) and runs `python3 scripts/check-links.py --root .`.
-- **Target Mode:** Validates `.synapse/state.json`, `.synapse/handoff.md` line count (≤50 lines), relative mount symlinks, and `.git/info/exclude` blocks.
+- **Target Mode:** Validates `.synapse/state.json`, `.synapse/handoff.md` line count (≤50 lines), and `apm_modules/` isolation.
 - **Path Scanner:** Scans tracked files for hardcoded machine-specific absolute paths (`/Users/`, `/home/`, `C:\`).
 - **Memory Compaction Pass:** Flags duplicate or superseded entries in `memory/tool-quirks.md` and relocates them to `memory/archive/YYYY-MM.md`, keeping active files within line limits while honoring append-only governance.
 

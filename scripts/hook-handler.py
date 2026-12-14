@@ -3,8 +3,7 @@
 
 Enforces repo governance during tool calls:
 - PreToolUse: Blocks writes to context/* (except context/README.md) unless ALLOW_SPEC_UPDATE=1.
-- PostToolUse: Warns if state/handoff.md > 50 lines, enforces chmod +x and syntax-checks scripts/*,
-               and checks .R syntax if Rscript is available.
+- PostToolUse: Warns if state/handoff.md > 50 lines and enforces chmod +x and syntax checks on scripts/*.
 
 Zero external dependencies: Python 3 standard library only.
 """
@@ -86,7 +85,6 @@ def resolve_state_dir(cwd):
     base = pathlib.Path(cwd) if cwd else pathlib.Path.cwd()
     candidates = [
         base / ".synapse" / "state",
-        base / ".agents" / "state",
         base / "state",
     ]
     for c in candidates:
@@ -252,21 +250,6 @@ def handle_post_tool_use(payload):
                     sys.stderr.write(
                         f"[HOOK ERROR] Python syntax error in {target}:\n{res.stderr.strip()}\n"
                     )
-
-    # 3. Check .R syntax if Rscript is available
-    if target and target.is_file() and target.suffix in (".R", ".r"):
-        rscript = shutil.which("Rscript")
-        if rscript:
-            escaped_path = str(target).replace("'", "\\'")
-            res = subprocess.run(
-                [rscript, "-e", f"parse(file='{escaped_path}')"],
-                capture_output=True,
-                text=True,
-            )
-            if res.returncode != 0:
-                sys.stderr.write(
-                    f"[HOOK WARNING] R parse check reported errors in {target}:\n{res.stderr.strip()}\n"
-                )
 
     return {}
 

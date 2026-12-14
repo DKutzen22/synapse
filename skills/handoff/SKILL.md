@@ -23,14 +23,14 @@ cd "$REPO_ROOT"
 git status -sb
 git diff --stat
 ```
-Read and write session state exclusively to the consumer workspace:
-- **Primary (APM):** `$REPO_ROOT/.synapse/state.json`, `$REPO_ROOT/.synapse/handoff.md`, `$REPO_ROOT/.synapse/active-roadmap.md`, `$REPO_ROOT/.synapse/memory/`
-- **Fallback (Legacy Mount):** `$REPO_ROOT/.agents/state/handoff.md`, `$REPO_ROOT/.agents/state/active-roadmap.md`, `$REPO_ROOT/.agents/memory/`
+Read and write session state exclusively to the active workspace:
+- **Consumer Workspace (APM):** `$REPO_ROOT/.synapse/state.json`, `$REPO_ROOT/.synapse/handoff.md`, `$REPO_ROOT/.synapse/active-roadmap.md`, `$REPO_ROOT/.synapse/memory/`
+- **Synapse Framework Repo:** `$REPO_ROOT/state/handoff.md`, `$REPO_ROOT/state/active-roadmap.md`, `$REPO_ROOT/memory/`
 
-**Never follow symlinks back to central templates or write to `apm_modules/`.**
+**Never write into `apm_modules/`.**
 
 ### 2. Overwrite Local State (`state.json` / `handoff.md`)
-**Completely overwrite** (do NOT append to) `.synapse/handoff.md` (or `.agents/state/handoff.md`) using the exact fixed schema (under 50 lines):
+**Completely overwrite** (do NOT append to) `.synapse/handoff.md` (or `state/handoff.md` in Synapse itself) using the exact fixed schema (under 50 lines):
 - `## Active Repo & Branch`: Current directory basename/relative path and `git rev-parse --abbrev-ref HEAD`.
 - `## Current Objective`: High-level goal addressed during this session.
 - `## Completed This Session`: Concrete tasks finished (e.g., rules written, tests passing).
@@ -41,13 +41,13 @@ Read and write session state exclusively to the consumer workspace:
 If `.synapse/state.json` exists, update its `last_session`, `objective`, `current_blockers`, and `next_action` properties synchronously.
 
 ### 3. Update Roadmap Checklist
-- Inspect `.synapse/active-roadmap.md` (or `.agents/state/active-roadmap.md`).
+- Inspect `.synapse/active-roadmap.md` (or `state/active-roadmap.md`).
 - Mark completed milestones as `[x]`.
 - Add any newly uncovered sub-milestones if necessary.
 
 ### 4. Process Passive Telemetry & Empirical Scar Tissue
 1. **Inspect Pattern Buffer:**
-   Check for `$REPO_ROOT/.synapse/state/pattern-buffer.jsonl` (or `.agents/state/pattern-buffer.jsonl` / `state/pattern-buffer.jsonl`).
+   Check for `$REPO_ROOT/.synapse/state/pattern-buffer.jsonl` (or `$REPO_ROOT/state/pattern-buffer.jsonl`).
    If entries exist, group by type and signature with occurrence frequency $\ge 2$:
    - **`recovery` events:** Surface pre-drafted `/harvest` candidates for empirical quirks (`tool-quirks.md` or `project-quirks.md`).
    - **`repetition` events:** Surface pre-drafted `/scaffold` candidates for automation into skills or scoped rules.
@@ -56,7 +56,7 @@ If `.synapse/state.json` exists, update its `last_session`, `objective`, `curren
 
 2. **Verify Manual Scar Tissue:**
    Ask the user / verify:
-   > *"Were any non-obvious tool quirks, edge cases, or architectural decisions resolved this session that should be logged to `.synapse/memory/project-quirks.md` (or `.agents/memory/project-quirks.md`)?"*
+   > *"Were any non-obvious tool quirks, edge cases, or architectural decisions resolved this session that should be logged to `.synapse/memory/project-quirks.md` (or `memory/tool-quirks.md`)?"*
 
    If yes, append the formatted entry directly.
 

@@ -46,9 +46,9 @@ personal (Your Personal Overlay Branch) ──► Tracks private user-profile.md
 ### 4-Step Fork & Install Quickstart
 
 #### Step 1: Fork the Upstream Repository (GitHub Web or CLI)
-* **[Terminal / Web]**: Fork `https://github.com/dkutzen22/synapse` to your GitHub account (e.g. `https://github.com/<your-username>/synapse`) via the GitHub UI or CLI:
+* **[Terminal / Web]**: Fork `https://github.com/synapse-framework/synapse` to your GitHub account (e.g. `https://github.com/<your-username>/synapse`) via the GitHub UI or CLI:
   ```bash
-  gh repo fork dkutzen22/synapse --clone=false
+  gh repo fork synapse-framework/synapse --clone=false
   ```
 
 #### Step 2: Clone & Initialize Your Central Fork
@@ -78,33 +78,21 @@ personal (Your Personal Overlay Branch) ──► Tracks private user-profile.md
    ```
 
 #### Step 4: Install into Consumer Projects
-Choose either APM installation or local symlink mounting:
-
-* **Option A: Install via APM [Terminal Shell]**
-  In any consumer project repository where you want to use Synapse:
-  ```bash
-  apm install github:<your-username>/synapse
-  ```
-  Then in your agent chat inside that consumer project, run **[Agent Chat Command]**:
-  ```text
-  /synapse-init
-  ```
-  *(Scaffolds local `.synapse/state.json`, `.synapse/context.md`, and local `.synapse/memory/`).*
-
-* **Option B: Mount Locally via Symlinks [Terminal Shell]**
-  ```bash
-  ~/.synapse-central/scripts/link-repo.sh ~/projects/my-project
-  ```
-  Then in your agent chat inside that consumer project, run **[Agent Chat Command]**:
-  ```text
-  /resume
-  ```
+In any consumer project repository where you want to use Synapse:
+```bash
+apm install github:<your-username>/synapse
+```
+Then in your agent chat inside that consumer project, run **[Agent Chat Command]**:
+```text
+/synapse-init
+```
+*(Scaffolds local `.synapse/state.json`, `.synapse/context.md`, and local `.synapse/memory/`).*
 
 ---
 
 ## Installation & Distribution
 
-This repository is distributed for public, team, and multi-agent usage via APM (Agent Package Manager), GitHub Releases, and direct repository linking:
+This repository is distributed for public, team, and multi-agent usage via **APM (Agent Package Manager)** and **GitHub Releases**:
 
 ### Option 1: Install via APM (Recommended)
 
@@ -112,10 +100,10 @@ Using **APM (Agent Package Manager)**, you can install Synapse into any reposito
 
 ```bash
 # Install directly from GitHub into your active project:
-apm install github:dkutzen22/synapse
+apm install github:synapse-framework/synapse
 
 # Or install from the APM registry / namespace shorthand:
-apm install dkutzen22/synapse
+apm install synapse-framework/synapse
 ```
 
 To declare Synapse as a versioned dependency in your consumer project's `apm.yml`:
@@ -135,7 +123,7 @@ targets:
 
 dependencies:
   apm:
-    - git: https://github.com/dkutzen22/synapse
+    - git: https://github.com/synapse-framework/synapse
       ref: v2.0.0
 ```
 
@@ -144,8 +132,8 @@ Run `apm install` to fetch, verify with `apm.lock.yaml`, and compile the skills,
 ### Post-Install Workspace Architecture & State Isolation
 
 When installing Synapse via APM:
-1. **Immutable Source Cache (`apm_modules/dkutzen22/synapse/`):**
-   APM places the raw, versioned Synapse package inside `apm_modules/dkutzen22/synapse/`. This directory is content-addressed, strictly read-only, and should never be modified.
+1. **Immutable Source Cache (`apm_modules/synapse-framework/synapse/`):**
+   APM places the raw, versioned Synapse package inside `apm_modules/synapse-framework/synapse/`. This directory is content-addressed, strictly read-only, and should never be modified.
 2. **Native Harness Compilation:**
    APM compiles and projects Synapse's primitives directly into your configured target harness directories:
    * **Antigravity / Agent Skills:** Projected into `rules/` and `skills/` with native manifest discovery.
@@ -170,26 +158,7 @@ When installing Synapse via APM:
 Every release published via GitHub Actions attaches a standardized `.zip` distribution bundle and SHA-256 checksum:
 
 ```bash
-apm install https://github.com/dkutzen22/synapse/releases/download/v2.0.0/synapse-v2.0.0.zip
-```
-
-### Option 3: Local Monorepo & Symlink Mount
-
-For local multi-repo development without APM:
-
-```bash
-# 1. Clone this repository centrally (if not already local)
-git clone https://github.com/DKutzen22/synapse.git ~/.synapse-central
-
-# 2. Activate the pre-commit governance & security hook in this repository
-cd ~/.synapse-central
-git config core.hooksPath .githooks
-
-# 3. Mount into your target project repository
-./scripts/link-repo.sh ~/projects/<my-project>
-
-# 4. Open your project in your IDE or CLI and invoke:
-# /resume
+apm install https://github.com/synapse-framework/synapse/releases/download/v2.0.0/synapse-v2.0.0.zip
 ```
 
 ---
@@ -262,7 +231,7 @@ synapse/
 
 ### 4. `context/` (Passive Reference Specifications)
 *Maintainer Guide: [`context/README.md`](context/README.md) | Access Mode: Read-only reference data (Nouns)*
-* **[`repo-governance-spec.md`](context/repo-governance-spec.md):** Formal structural specifications, folder contracts, lifecycle rules, and symlink topology.
+* **[`repo-governance-spec.md`](context/repo-governance-spec.md):** Formal structural specifications, folder contracts, lifecycle rules, and APM workspace isolation.
 * **[`index.md`](context/index.md):** Master index of reference specifications.
 
 ### 5. `memory/` (Empirical Scar Tissue & ADRs)
@@ -279,32 +248,9 @@ synapse/
 
 ### 7. `scripts/` (Zero-Dependency CLI Utilities)
 *Maintainer Guide: [`scripts/README.md`](scripts/README.md) | Standard: POSIX `sh` or Python 3 stdlib only*
-* **[`link-repo.sh`](scripts/link-repo.sh):** Executable shell script mounting Synapse into consumer repositories, creating portability symlinks, and generating IDE pointer entrypoints.
-* **[`unlink-repo.sh`](scripts/unlink-repo.sh):** Clean teardown utility removing shared symlinks and `.git/info/exclude` blocks while preserving repo-local state, memory, and local-rules.
-* **[`sync-all-repos.sh`](scripts/sync-all-repos.sh):** Fleet management script auditing (`--check`) or updating (`--refresh`) all registered consumer repositories listed in `${XDG_CONFIG_HOME:-$HOME/.config}/agents/linked-repos.txt`.
 * **[`hook-handler.py`](scripts/hook-handler.py):** Antigravity lifecycle hook runner enforcing real-time spec protection (`PreToolUse`), handoff line caps, and script syntax verification (`PostToolUse`).
 * **[`check-links.py`](scripts/check-links.py):** Scans Markdown and HTML files to verify that all relative local links and image assets exist on disk.
 * **[`package-synapse.sh`](scripts/package-synapse.sh):** Cleans caches, asserts `apm.yml` schema, and builds `.zip` release distribution.
-
----
-
-## Mounting Synapse into Target Repositories
-
-To standardize AI memory and state tracking across your repositories, run [`scripts/link-repo.sh`](scripts/link-repo.sh) to mount Synapse:
-
-```bash
-./scripts/link-repo.sh ~/projects/my-project
-```
-
-### What `link-repo.sh` Does:
-1. **Dynamic Relative Symlinks:** Computes the relative offset from `<target>/.agents` back to the central repository and creates strictly relative symlinks for `instructions`, `skills`, `agents`, `context`, `scripts`, `hooks.json`, and discovery manifests (`rules.json`, `skills.json`, `agents.json`, `apm.yml`). Zero hardcoded absolute paths.
-2. **Clean Git Exclusion (`.git/info/exclude`):** Idempotently appends all global symlinks and Tier 2 memory files to the target's `.git/info/exclude`, ensuring mount artifacts never pollute `<target>`'s git status or commit history.
-3. **Local Rules Directory (`local-rules/`):** Initializes `.agents/local-rules/` for project-specific rules, which are tracked in target git and guaranteed to survive `link-repo.sh --force`.
-4. **Initializes Local State & Memory:** Copies clean starter templates for `state/handoff.md`, `state/active-roadmap.md`, `memory/project-decisions.md`, and `memory/project-quirks.md`.
-5. **Tier 2 Memory Symlinks:** Creates relative symlinks for `memory/user-profile.md` and `memory/anti-patterns.md` back to the central repository.
-6. **Generates Root IDE Entrypoints:** Creates lightweight pointer files (`GEMINI.md` and `CLAUDE.md`) in `<target>/` instructing any agent to follow `.agents` rules and local rules.
-7. **Optional Standalone CI Scripts (`--ci-copy`):** Copies `check-links.py` into `<target>/.github/scripts/` so GitHub Actions workflows run independently of local symlinks.
-8. **Updates Gitignore:** Appends `.agents/state/*.tmp.md` and scratch patterns to the target repo's `.gitignore`.
 
 ---
 
@@ -354,7 +300,6 @@ The central Synapse architecture is automatically validated via GitHub Actions i
 2. **Full Repository Governance:** Executes `.githooks/pre-commit --all` to audit frontmatter, line limits, and verify zero machine-specific absolute paths.
 3. **Cross-Link Integrity:** Runs `scripts/check-links.py` to assert zero broken internal file references.
 4. **CLI Contract Verification:** Syntax-checks all shell and Python scripts and verifies `--help` execution.
-5. **End-to-End Mount & Teardown:** Executes `scripts/link-repo.sh` and `scripts/unlink-repo.sh` against an isolated Git fixture repository.
 
 ---
 

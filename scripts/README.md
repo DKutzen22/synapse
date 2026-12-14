@@ -5,9 +5,6 @@ utilities invoked by skills, automated workflows, and Git hooks.
 
 ## What Belongs Here vs. What Doesn't
 * **Belongs:** Deterministic repository tooling and cross-stack verification utilities:
-  - Repository linking & mounting (`scripts/link-repo.sh`)
-  - Repository unlinking & mount teardown (`scripts/unlink-repo.sh`)
-  - Multi-repo fleet synchronization & audit (`scripts/sync-all-repos.sh`)
   - Antigravity lifecycle hook runner (`scripts/hook-handler.py`)
   - Documentation & asset relative link auditing (`scripts/check-links.py`)
   - Synapse APM distribution packaging & archive generation (`scripts/package-synapse.sh`)
@@ -24,4 +21,4 @@ Every script in this directory must run without requiring virtual environments o
 
 ## How & When Agents Touch These Files
 * Agents invoke these scripts during workflow execution (`/janitor`, `/doctor`, `/scaffold`, or Git pre-commit hooks).
-* `scripts/link-repo.sh` is executed when initializing or refreshing `.agents` in target projects.
+* `scripts/package-synapse.sh` is executed via `make package` and release CI workflows.

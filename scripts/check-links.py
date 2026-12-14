@@ -100,8 +100,20 @@ def audit_links(root_dir: Path) -> bool:
             total_links_checked += 1
 
             target_path = Path(cleaned_path_str)
-            # Resolve relative to current file's directory if not absolute
-            if target_path.is_absolute():
+            docs_root = root_dir if root_dir.name == "docs" else root_dir / "docs"
+            # Resolve root-relative Starlight links inside docs/ (e.g. /getting-started/ -> docs/getting-started.md)
+            if cleaned_path_str.startswith("/") and not raw_target.startswith("file://") and file_path.is_relative_to(docs_root):
+                slug = cleaned_path_str.strip("/")
+                if not slug:
+                    resolved = docs_root / "index.md"
+                else:
+                    candidates = [
+                        docs_root / f"{slug}.md",
+                        docs_root / slug / "index.md",
+                        docs_root / slug,
+                    ]
+                    resolved = next((c for c in candidates if c.exists()), candidates[0])
+            elif target_path.is_absolute():
                 resolved = target_path
             else:
                 resolved = (file_path.parent / target_path).resolve()

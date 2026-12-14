@@ -22,7 +22,7 @@ cd "$REPO_ROOT"
 git status -sb
 git diff --stat
 ```
-Read `.synapse/handoff.md` (or `.agents/state/handoff.md` / `state/handoff.md`).
+Read `.synapse/handoff.md` (or `state/handoff.md`).
 
 ### 2. Delegate to Synthesist Subagent
 Invoke the specialized **`synthesist`** subagent (`agents/synthesist.md`) with the gathered session context:

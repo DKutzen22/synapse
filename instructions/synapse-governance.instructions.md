@@ -23,7 +23,6 @@ Before creating or modifying any file in Synapse, consult `context/repo-governan
    - Do NOT bloat global instructions with single-project quirks or one-off workarounds.
    - Record tool findings in `memory/tool-quirks.md` and major architecture choices in `memory/architecture-decisions.md`.
 
-4. **Skills & Prompts Structure:**
-   - Slash workflows and prompts live in `prompts/*.prompt.md`.
-   - Reusable workflows and playbooks reside in `skills/<kebab-name>/SKILL.md`.
+4. **Skills & Scripts Structure:**
+   - Reusable workflows and commands reside in `skills/<kebab-name>/SKILL.md`.
    - Scripts in `scripts/` must be executable (`chmod +x`), implement `--help`, and require zero external dependencies.

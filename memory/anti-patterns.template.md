@@ -2,7 +2,7 @@
 
 This document records rejected agent behaviors, failed interaction patterns, and "never do X" constraints.
 Consult this ledger to prevent re-introducing approaches that have been explicitly rejected.
-Copy this template to `anti-patterns.md` (or let `/synapse-init` or `link-repo.sh` hydrate it automatically).
+Copy this template to `anti-patterns.md` (or let `/synapse-init` hydrate it automatically).
 
 ---
 

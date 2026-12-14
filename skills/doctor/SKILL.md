@@ -33,12 +33,11 @@ python3 -c "import yaml; d = yaml.safe_load(open('apm.yml')); assert all(k in d 
 echo "✓ Manifests are valid."
 ```
 
-### 3. Delegate Symlink & Mount Audit to Scout Subagent
-Invoke the specialized **`scout`** subagent (`agents/scout.md`) to verify mount topology and consumer configurations:
+### 3. Delegate Workspace & APM Audit to Scout Subagent
+Invoke the specialized **`scout`** subagent (`agents/scout.md`) to verify APM packaging and consumer workspace state:
 ```text
-Task: Audit relative symlink integrity, .git/info/exclude entries, and fleet mount registrations.
-Target Script: scripts/sync-all-repos.sh --check.
-Registry: ${XDG_CONFIG_HOME:-$HOME/.config}/agents/linked-repos.txt.
+Task: Audit apm.yml target compilation, .synapse/ workspace isolation, and manifest discovery.
+Target Check: Ensure apm_modules/ is unmodified and .synapse/ state files conform to schema.
 ```
 
 ### 4. Verify Git Hooks & Helper Scripts

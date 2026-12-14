@@ -2,7 +2,7 @@
 
 This document records durable, cross-project user preferences, CLI flag defaults, and workflow habits.
 These preferences apply across all repositories linked to Synapse.
-Copy this template to `user-profile.md` (or let `/synapse-init` or `link-repo.sh` hydrate it automatically).
+Copy this template to `user-profile.md` (or let `/synapse-init` hydrate it automatically).
 
 ---
 

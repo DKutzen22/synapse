@@ -73,7 +73,7 @@ jobs:
       - name: Build Distribution Archive
         run: |
           echo "==> Building APM distribution archive"
-          chmod +x scripts/package-agent.sh
+          chmod +x scripts/package-synapse.sh
           make package
 
       - name: Create GitHub Release
